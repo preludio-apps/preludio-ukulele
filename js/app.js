@@ -303,8 +303,8 @@
     fbVerified: ['Every chord rang out clearly. +10 XP', 'Todos os acordes soaram com clareza. +10 XP', 'Tous les accords ont bien sonné. +10 XP']
   };
   var DRILLS = [
-    { id: 'c-am', title: ['C ↔ Am', 'C ↔ Am', 'C ↔ Am'], desc: ['Two shapes that share a finger position. Keep your place on the G string as you swap.', 'Dois acordes que compartilham uma posição. Mantenha o dedo na corda G ao trocar.', 'Deux formes qui partagent une position. Gardez votre doigt sur la corde G en changeant.'], chords: ['C', 'Am'], core: true },
-    { id: 'c-f', title: ['C ↔ F', 'C ↔ F', 'C ↔ F'], desc: ['Your middle finger stays put; add your index finger for F.', 'O dedo médio fica parado; acrescente o indicador para F.', 'Votre majeur reste en place ; ajoutez l’index pour F.'], chords: ['C', 'F'], core: true },
+    { id: 'c-am', title: ['C ↔ Am', 'C ↔ Am', 'C ↔ Am'], desc: ['Keep the C and E strings open. Move your finger from the A string, 3rd fret to the G string, 2nd fret.', 'Mantenha as cordas Dó e Mi soltas. Mova o dedo da corda Lá, casa 3 para a corda Sol, casa 2.', 'Gardez les cordes de do et de mi à vide. Déplacez votre doigt de la corde de la, 3e frette vers la corde de sol, 2e frette.'], chords: ['C', 'Am'], core: true },
+    { id: 'c-f', title: ['C ↔ F', 'C ↔ F', 'C ↔ F'], desc: ['Lift your ring finger off the A string, 3rd fret. For F, place middle on the G string, 2nd fret and index on the E string, 1st fret.', 'Tire o anelar da corda Lá, casa 3. Para Fá, coloque o médio na corda Sol, casa 2 e o indicador na corda Mi, casa 1.', 'Levez l’annulaire de la corde de la, 3e frette. Pour fa, placez le majeur sur la corde de sol, 2e frette et l’index sur la corde de mi, 1re frette.'], chords: ['C', 'F'], core: true },
     { id: 'c-g7', title: ['C ↔ G7', 'C ↔ G7', 'C ↔ G7'], desc: ['One finger becomes three. Keep the open G string clear.', 'Um dedo vira três. Deixe a corda G solta soar.', 'Un doigt devient trois. Laissez la corde G à vide résonner.'], chords: ['C', 'G7'], core: true },
     { id: 'c-g', title: ['C ↔ G', 'C ↔ G', 'C ↔ G'], desc: ['Swap the single finger for the three-finger G shape.', 'Troque o acorde de um dedo pela forma de três dedos de G.', 'Remplacez l’accord à un doigt par la forme G à trois doigts.'], chords: ['C', 'G'], core: true },
     { id: 'c-am-f-g', title: ['C – Am – F – G', 'C – Am – F – G', 'C – Am – F – G'], desc: ['The four-chord loop. Lift early so your strumming hand never stops.', 'O ciclo de quatro acordes. Levante o dedo antes para a mão da batida nunca parar.', 'La boucle de quatre accords. Levez tôt pour que la main ne s’arrête jamais.'], chords: ['C', 'Am', 'F', 'G'], core: false },
@@ -853,10 +853,16 @@
       '</div>';
   }
 
-  function countInOverlayHtml() {
+  function countInBeatsFor(lesson) {
+    return (lesson && lesson.timeSig && lesson.timeSig.num) || 4;
+  }
+
+  function countInOverlayHtml(lesson) {
+    var n = countInBeatsFor(lesson);
+    var beats = '';
+    for (var i = 0; i < n; i++) beats += '<span data-ci="' + i + '">' + (i + 1) + '</span>';
     return '<div class="count-in-overlay" id="song-count-in" aria-hidden="true"><div class="count-in-beats">' +
-      '<span data-ci="0">1</span><span data-ci="1">2</span><span data-ci="2">3</span><span data-ci="3">4</span>' +
-      '</div></div>';
+      beats + '</div></div>';
   }
 
   function songChartHtml(lesson) {
@@ -896,7 +902,7 @@
     html += '<h1 class="lesson-title">' + esc(lessonTitle(lesson)) + '</h1>';
     html += '<p class="lesson-desc">' + esc(t(lesson.description)) + '</p>';
     html += '<div class="song-chart-wrap">' + songChartHtml(lesson);
-    if (playing) html += countInOverlayHtml();
+    if (playing) html += countInOverlayHtml(lesson);
     html += '</div>';
     html += '<div class="song-controls">';
     html += '<button class="btn secondary" data-action="' + playAction + '"' + (playing ? ' disabled' : '') + '>' + playLabel + '</button>';
@@ -917,7 +923,7 @@
     html += '<div class="kicker">' + t('Your turn') + '</div>';
     html += '<h1 class="lesson-title">' + esc(lessonTitle(lesson)) + '</h1>';
     html += '<div class="song-chart-wrap">' + songChartHtml(lesson);
-    if (playing || APP.countIn.active) html += countInOverlayHtml();
+    if (playing || APP.countIn.active) html += countInOverlayHtml(lesson);
     html += '</div>';
     html += '<div class="song-controls">';
     html += '<button class="btn secondary" data-action="song-count-in"' + (APP.countIn.active || playing ? ' disabled' : '') + '>▶ ' + t(APP.countIn.done ? 'Count-in again' : 'Start count-in') + '</button>';
@@ -1221,7 +1227,7 @@
     render(true);
 
     var beatSec = 60 / (lesson.bpm * APP.songSpeed);
-    var countInBeats = 4;
+    var countInBeats = countInBeatsFor(lesson);
     var startAt = ctx.currentTime + 0.18;
     var songStart = startAt + countInBeats * beatSec;
     var bus = Audio.createBus();
@@ -1366,9 +1372,10 @@
     if (!ctx) return;
     stopCountIn();
     var beatSec = 60 / (lesson.bpm * APP.songSpeed);
+    var beats = countInBeatsFor(lesson);
     var startAt = ctx.currentTime + 0.18;
     var bus = Audio.createBus();
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < beats; i++) {
       Audio.click(i === 0, (startAt - ctx.currentTime) + i * beatSec, bus);
     }
     APP.countIn = {
@@ -1378,6 +1385,7 @@
       bus: bus,
       startAt: startAt,
       beatSec: beatSec,
+      beats: beats,
       lastBeat: -1
     };
     render(true);
@@ -1392,9 +1400,9 @@
     var beat = Math.floor((ctx.currentTime - c.startAt) / c.beatSec);
     if (beat !== c.lastBeat) {
       c.lastBeat = beat;
-      updateCountInBeat(Math.max(0, Math.min(3, beat)));
+      updateCountInBeat(Math.max(0, Math.min(c.beats - 1, beat)));
     }
-    if (beat >= 4) {
+    if (beat >= c.beats) {
       c.active = false;
       c.done = true;
       c.raf = null;

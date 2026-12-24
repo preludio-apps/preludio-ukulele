@@ -13,17 +13,17 @@ No student accounts to set up. Open Preludio Ukulele. It starts with one instrum
 1. **Open Preludio Ukulele**
 Use a classroom computer, projector, tablet, or student device. When you can, have students return to the same device so their progress is waiting for them.
 
-2. **Choose an instrument**
-Open Preludio Ukulele. It starts with one instrument in gCEA tuning, so there is no instrument list to choose from.
+2. **No setup needed**
+It starts with one instrument in gCEA tuning, so there is no instrument list to choose from and no accounts to create.
 
-3. **Start with First Sound**
+3. **Meet your ukulele**
 Open **Meet your ukulele**. The numbered picture shows the parts of the instrument, and the list below explains what each one does.
 
 4. **Take the next step**
 Start with **First sounds** to check the open strings and hear the note you are aiming for. Open the first lesson. Students see the note or chord, hear a model, answer a quick question, then have a chance to play.
 
 5. **Bring in the tools**
-The **Get your instrument ready** chapter covers assembly and care. The metronome, tuner, chord chart, chord-change drills and name-the-chord quiz are in Practice & tools.
+The **Get your instrument ready** card on the home screen covers assembly and care. The metronome, tuner, chord chart, chord-change drills and name-the-chord quiz are in Practice & tools.
 
 ## Ways to use it
 

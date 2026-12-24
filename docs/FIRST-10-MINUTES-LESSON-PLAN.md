@@ -8,7 +8,7 @@ For a first beginner class or instrument introduction. Change the timing as need
 
 ### By the end
 
-Students will have found their instrument, ukulele, seen a first fingering, heard a target note, and made a first attempt.
+Students will have met the ukulele, seen a first fingering, heard a target note, and made a first attempt.
 
 ### You need
 
