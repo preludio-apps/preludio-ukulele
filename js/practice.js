@@ -328,14 +328,19 @@
     html += '<div class="kicker">' + esc(t('Practice')) + '</div>';
     html += '<h1 class="lesson-title">' + esc(t('Practice & tools')) + '</h1>';
     html += '<p class="lesson-desc">' + esc(t('Build speed with timed games and check your sound with tools.')) + '</p>';
-    html += '<div class="hub-section-title">' + esc(t('Timed games')) + '</div>';
-    html += '<div class="sprint-cards">' + gameCard('note', 'Name the note on the fretboard, fast.') + gameCard('chord', 'Name the chord shape, fast.') + '</div>';
-    html += '<p class="hint">' + esc(t('Your drills will favour the notes and chords you miss most.')) + '</p>';
+    var advanced = Progress.getCompletedCount() >= 3;
+    if (advanced) {
+      html += '<div class="hub-section-title">' + esc(t('Timed games')) + '</div>';
+      html += '<div class="sprint-cards">' + gameCard('note', 'Name the note on the fretboard, fast.') + gameCard('chord', 'Name the chord shape, fast.') + '</div>';
+      html += '<p class="hint">' + esc(t('Your drills will favour the notes and chords you miss most.')) + '</p>';
+    }
     html += '<div class="hub-section-title">' + esc(t('Chord changes')) + '</div>';
     html += '<div class="sprint-cards"><button class="sprint-card" data-action="open-chord-drills">' +
       '<span class="sprint-card-title">' + esc(t('Chord changes')) + '</span><span class="sprint-card-sub">' + esc(t('Practice C–Am, C–F, C–G7, C–G and four-chord loops on the beat.')) + '</span></button></div>';
-    html += '<div class="sprint-cards"><button class="sprint-card" data-action="open-listen">' +
-      '<span class="sprint-card-title">' + esc(t('Name the chord')) + '</span><span class="sprint-card-sub">' + esc(t('Hear a chord, then strum what you heard.')) + '</span></button></div>';
+    if (advanced) {
+      html += '<div class="sprint-cards"><button class="sprint-card" data-action="open-listen">' +
+        '<span class="sprint-card-title">' + esc(t('Name the chord')) + '</span><span class="sprint-card-sub">' + esc(t('Hear a chord, then strum what you heard.')) + '</span></button></div>';
+    }
     html += '<div class="hub-section-title">' + esc(t('Tools')) + '</div>';
     html += '<div class="sprint-cards">';
     html += toolCard('metro', 'Metronome', 'Keep a steady beat with synthesized clicks.', '🥁');
@@ -448,7 +453,10 @@
       '<div class="tuner-note" id="tuner-note">' + esc(t('—')) + '</div>' +
       '<div class="tuner-cents" id="tuner-cents">' + esc(a.active ? t('Listening…') : t('Play or sing a note')) + '</div>' +
       '<div class="tuner-meter"><div class="tuner-center"></div><div class="tuner-needle" id="tuner-needle"></div></div>' +
-      '<div class="tuner-strings">g &nbsp; C &nbsp; E &nbsp; A</div>' +
+      '<div class="tuner-strings">' +
+      ['g', 'C', 'E', 'A'].map(function (name, i) {
+        return '<button type="button" class="tuner-string-btn" data-action="tuner-ref" data-string="' + i + '" aria-label="' + esc(t('Hear it')) + ' ' + name + '">' + name + '</button>';
+      }).join('') + '</div>' +
       '<div class="tool-actions"><button class="btn primary btn-small" data-action="tuner-toggle">' + esc(t(a.active ? 'Stop' : 'Start')) + '</button></div>' +
       '</div>';
   }
@@ -503,9 +511,16 @@
         noteEl.textContent = info.name;
         centsEl.textContent = (info.cents > 8 ? t('Sharp') : info.cents < -8 ? t('Flat') : t('In tune')) + ' · ' + (info.cents > 0 ? '+' : '') + info.cents + '¢';
         needle.style.left = (50 + info.cents) + '%';
+        var refs = document.querySelectorAll('.tuner-string-btn');
+        for (var s = 0; s < refs.length; s++) {
+          var targetFreq = CURRICULUM.tuningFreqs[s];
+          var off = 1200 * Math.log(freq / targetFreq) / Math.LN2;
+          refs[s].classList.toggle('active', Math.abs(off) <= 8);
+        }
       } else if (centsEl && needle && now - a.startedAt > 4000) {
         centsEl.textContent = t('No pitch detected — try closer or louder.');
         needle.style.left = '50%';
+        document.querySelectorAll('.tuner-string-btn.active').forEach(function (b) { b.classList.remove('active'); });
       }
     }
     a.raf = requestAnimationFrame(tunerLoop);
@@ -721,6 +736,11 @@
     if (action === 'practice-hear-note') {
       value = lessonList('note').filter(function (l) { return l.id === target.getAttribute('data-key'); })[0];
       if (value) Audio.play(value.freq);
+      return true;
+    }
+    if (action === 'tuner-ref') {
+      var s = Number(target.getAttribute('data-string'));
+      if (CURRICULUM.tuningFreqs[s]) Audio.play(CURRICULUM.tuningFreqs[s]);
       return true;
     }
     if (action === 'practice-toggle-tools') { P.toolsOpen = !P.toolsOpen; renderWidget(); return true; }

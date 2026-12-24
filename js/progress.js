@@ -160,7 +160,6 @@
       if (list[i].id === id) { index = i; break; }
     }
     if (index === -1) return false;
-    if (list[index].type === 'song' && !coreDrillsDone()) return false;
     if (index === 0) return true;
     return isCompleted(list[index - 1].id);
   }
