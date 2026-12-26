@@ -4,6 +4,7 @@
   var SONG_SPEED_KEY = 'preludioUkuleleSongSpeed';
   var THEME_KEY = 'preludioUkuleleTheme';
   var NAME_KEY = 'preludioUkuleleName';
+  var NAME_SKIP_KEY = 'preludioUkuleleNameSkipped';
   var SPEED_MIN = 0.5;
   var SPEED_MAX = 1.0;
   var SPEED_STEP = 0.1;
@@ -1715,6 +1716,7 @@
       '<div class="name-modal-sub">' + esc(t("What's your name?")) + '</div>' +
       '<input type="text" class="name-input" placeholder="' + esc(t('Your name...')) + '" maxlength="50" autocomplete="off">' +
       '<button class="btn primary wide name-submit">' + esc(t('Start practicing')) + '</button>' +
+      '<button type="button" class="name-skip">' + esc(t('Skip for now')) + '</button>' +
       '</div>';
     document.body.appendChild(overlay);
 
@@ -1723,8 +1725,8 @@
 
     function submitName() {
       var name = input ? String(input.value || '').trim() : '';
-      if (!name) { if (input) input.focus(); return; }
-      setStudentName(name);
+      if (name) setStudentName(name);
+      else { try { localStorage.setItem(NAME_SKIP_KEY, '1'); } catch (e) { /* ignore */ } }
       overlay.classList.add('fade-out');
       setTimeout(function () {
         if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -1734,7 +1736,12 @@
 
     var submit = overlay.querySelector('.name-submit');
     if (submit) submit.addEventListener('click', submitName);
-    if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitName(); });
+    var skip = overlay.querySelector('.name-skip');
+    if (skip) skip.addEventListener('click', submitName);
+    if (input) input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitName();
+      else if (e.key === 'Escape') submitName();
+    });
   }
 
   // ── SETTINGS ───────────────────────────────────────────────────────────
@@ -1960,7 +1967,9 @@
     }
   };
 
-  if (!getStudentName()) showNamePrompt();
+  var nameSkipped = false;
+  try { nameSkipped = localStorage.getItem(NAME_SKIP_KEY) === '1'; } catch (e) { /* ignore */ }
+  if (!getStudentName() && !nameSkipped) showNamePrompt();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();

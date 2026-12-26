@@ -56,7 +56,9 @@ test('ready guide has no dev placeholder or other instruments', () => {
   }
 });
 
-test('onboarding is not forced and cache version is current', () => {
+test('onboarding is not forced and the name prompt can be skipped', () => {
   assert.match(appJs, /function startOnboardingTour\(\) \{[\s\S]*?goMap\(\);/);
-  assert.match(sw, /preludio-ukulele-v22/);
+  assert.match(appJs, /class="name-skip"/);
+  assert.match(appJs, /NAME_SKIP_KEY/);
+  assert.match(sw, /preludio-ukulele-v23/);
 });
